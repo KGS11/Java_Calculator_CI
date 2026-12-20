@@ -1,22 +1,16 @@
 pipeline {
-
     agent any
-
-    environment {
-        REGISTRY = "localhost:5000"
-        IMAGE_NAME = "java-calculator"
-    }
 
     stages {
 
-        stage('1. Checkout Code') {
+        stage('Checkout') {
             steps {
                 checkout scm
-                echo 'Java source code downloaded successfully'
+                echo 'Source code downloaded from GitHub'
             }
         }
 
-        stage('2. Java Build & Test') {
+        stage('Build') {
             steps {
                 echo 'Compiling Java application'
 
@@ -25,39 +19,33 @@ pipeline {
                 bat 'javac -d build src/main/java/Calculator.java'
 
                 bat 'javac -cp build -d build src/test/java/CalculatorTest.java'
+            }
+        }
 
-                echo 'Running automated Java tests'
+        stage('Test') {
+            steps {
+                echo 'Running automated tests'
 
                 bat 'java -cp build CalculatorTest'
             }
         }
 
-        stage('3. Build & Tag Docker Image') {
+        stage('Execute') {
             steps {
-                echo 'Building Docker image'
+                echo 'Running Java Calculator'
 
-                bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest ."
-            }
-        }
-
-        stage('4. Push Image to Registry') {
-            steps {
-                echo 'Pushing Docker images to local registry'
-
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:latest"
+                bat 'java -cp build Calculator'
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline completed successfully!"
+            echo 'CI Pipeline completed successfully!'
         }
 
         failure {
-            echo "Pipeline failed!"
+            echo 'CI Pipeline failed!'
         }
     }
 }
