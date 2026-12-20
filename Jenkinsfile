@@ -12,32 +12,34 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Building Java application'
-                bat 'mvn -B clean compile'
+                echo 'Compiling Java application'
+
+                bat 'if not exist build mkdir build'
+
+                bat 'javac -d build src/main/java/Calculator.java'
+
+                bat 'javac -cp build -d build src/test/java/CalculatorTest.java'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running JUnit test cases'
-                bat 'mvn -B test'
+                echo 'Running automated tests'
+
+                bat 'java -cp build CalculatorTest'
             }
         }
 
-        stage('Package') {
+        stage('Execute') {
             steps {
-                echo 'Packaging Java application'
-                bat 'mvn -B package -DskipTests'
+                echo 'Running Java Calculator'
+
+                bat 'java -cp build Calculator'
             }
         }
     }
 
     post {
-        always {
-            junit allowEmptyResults: true,
-                  testResults: 'target/surefire-reports/*.xml'
-        }
-
         success {
             echo 'CI Pipeline completed successfully!'
         }
